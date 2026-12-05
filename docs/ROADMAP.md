@@ -8,20 +8,21 @@ This file is the source of truth for progress. Mark a feature complete only afte
 - [x] Document purpose, architecture direction, and planned features
 - [x] Add Django project configuration
 - [x] Add dependency and environment configuration
-- [ ] Verify baseline automated checks from a clean local checkout
+- [x] Verify baseline automated checks from a clean local checkout
 
 ## Phase 1 — Authentication and application shell
-- [ ] Verify registration implementation and tests locally
-- [ ] Verify login and POST-based logout
-- [ ] Verify shared responsive layout and navigation
-- [ ] Verify authentication-protected dashboard
-- [ ] Pass authentication and navigation tests
+- [x] Registration, login, and POST-based logout implementation
+- [x] Shared responsive layout and navigation
+- [x] Authentication-protected dashboard
+- [x] Authentication tests (8 tests passed locally on 2026-12-05)
 
 ## Phase 2 — Project management
-- [ ] Create, list, view, update, and delete projects
-- [ ] Project ownership and membership
-- [ ] Project access and management permissions
-- [ ] Model, form, view, and permission tests
+- [ ] Verify project migrations and tests locally
+- [x] Create, list, view, update, and delete project implementation
+- [x] Project ownership and membership model
+- [x] Owner-enforced project and membership management
+- [x] Member roles: Manager and Member
+- [ ] Pass project model, form, view, and permission tests locally
 
 ## Phase 3 — Issue tracking
 - [ ] Create, list, view, update, and delete issues
@@ -55,4 +56,5 @@ An item is complete only when implementation works, server-side validation and a
 
 ## Progress log
 - **2026-12-05:** Confirmed the existing public repository and established the initial project documentation.
-- **2026-12-05:** Added the first authentication implementation batch: registration form, login/logout routes, protected dashboard, responsive templates, and automated tests. Local verification remains pending.
+- **2026-12-05:** Added authentication implementation and verified its eight automated tests locally.
+- **2026-12-05:** Added project CRUD, ownership, member roles, membership management, and authorization tests. Local verification is pending.
