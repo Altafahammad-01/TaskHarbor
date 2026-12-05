@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Projects · TaskHarbor{% endblock %}
+{% block content %}
+<div class="section-heading">
+    <div><p class="eyebrow">WORKSPACE</p><h1>Projects</h1><p class="muted">Projects you own or collaborate on.</p></div>
+    <a class="button button-primary button-link" href="{% url 'project_create' %}">Create project</a>
+</div>
+{% if projects %}
+<div class="project-grid">
+    {% for project in projects %}
+    <a class="project-card" href="{% url 'project_detail' project.pk %}">
+        <span class="project-card-meta">{% if project.owner_id == user.id %}OWNER{% else %}MEMBER{% endif %}</span>
+        <h2>{{ project.name }}</h2>
+        <p>{{ project.description|default:"No description added yet."|truncatewords:22 }}</p>
+        <span class="project-card-footer">{{ project.memberships.count }} member{{ project.memberships.count|pluralize }} · Updated {{ project.updated_at|date:"M j, Y" }}</span>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><span class="card-icon">+</span><h2>No projects yet</h2><p>Create your first project to start organizing work.</p><a class="button button-primary button-link" href="{% url 'project_create' %}">Create your first project</a></div>
+{% endif %}
+{% endblock %}
