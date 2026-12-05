@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Create account · TaskHarbor{% endblock %}
+{% block content %}
+<section class="auth-panel">
+    <p class="eyebrow">GET STARTED</p>
+    <h1>Create your account</h1>
+    <p class="muted">A clear home for projects, issues, and team progress.</p>
+    <form method="post" class="form-stack">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="help-text">{{ field.help_text|safe }}</div>{% endif %}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <button class="button button-primary" type="submit">Create account</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+</section>
+{% endblock %}
