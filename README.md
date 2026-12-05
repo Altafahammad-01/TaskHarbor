@@ -1,94 +1,152 @@
 # TaskHarbor
 
-**A Django-based project and issue tracking platform.**
+**A Django-based project and issue tracking application for small teams.**
 
-TaskHarbor helps teams organize projects, assign work, track issue progress, and keep discussions and activity in one place. It is developed as a practical full-stack application emphasizing authentication, relational data modeling, authorization, maintainable Django structure, and automated testing.
+TaskHarbor provides a shared workspace where users can create projects, collaborate through role-based memberships, and track issues from reporting through resolution. It uses Django's server-rendered architecture and emphasizes relational data modeling, server-side authorization, form validation, and automated tests.
 
-> **Status:** Authentication and project-management implementations are in place; run the local test suite before treating this checkout as verified. See [docs/ROADMAP.md](docs/ROADMAP.md) for progress.
+## Features
+
+### Authentication
+- User registration with required, case-insensitive unique email validation.
+- Login and POST-based logout using Django authentication.
+- Password validation through Django's configured validators.
+- Authentication-protected dashboard.
+
+### Project management
+- Create, view, update, and delete projects.
+- Project owners can add existing TaskHarbor users by username.
+- Membership roles: **Manager** and **Member**.
+- Project owners control project editing, deletion, and membership management.
+- Users can only list and access projects they own or have joined.
+
+### Issue tracking
+- Create, view, update, and delete issues within a project.
+- Assign issues to the project owner or an eligible project member.
+- Priority levels: **Low**, **Medium**, and **High**.
+- Statuses: **Open**, **In Progress**, **Resolved**, and **Closed**.
+- Issues record a reporter, optional assignee, and creation/update timestamps.
+- Project members can view project issues. Issue reporters, project owners, and project managers can edit or delete issues.
+
+### Dashboard
+- Live counts for projects and issues accessible to the signed-in user.
+- Issue counts for Open and Resolved statuses.
+- Dashboard statistics exclude projects the user cannot access.
 
 ## Technology stack
 
-- Backend: Python and Django
-- Database: SQLite for local development
-- Frontend: Django templates, HTML, CSS, responsive custom styling
-- Authentication: Django's built-in authentication system
-- Testing: Django test framework
-- Version control: Git and GitHub
+| Layer | Technology |
+|---|---|
+| Backend | Python, Django 5.2 |
+| Database | SQLite (local development) |
+| Frontend | Django templates, HTML, CSS |
+| Authentication | Django built-in authentication |
+| Data access | Django ORM |
+| Testing | Django `TestCase` |
+| Version control | Git and GitHub |
 
-## Current capabilities
-
-- User registration with case-insensitive unique email validation
-- Login and POST-based logout
-- Django password validation and authenticated dashboard
-- Project creation, listing, detail, editing, and deletion
-- Project ownership and member access isolation
-- Add existing users by username as Manager or Member; remove project members
-- Owner-enforced project and membership management
-- Responsive shared navigation and project UI
-- Automated tests for authentication, project workflows, and access control
-
-## Planned capabilities
-
-- Issue creation, assignment, priorities, and status tracking
-- Issue comments and activity history
-- Dashboard summaries and issue statistics
-- Search and filtering by project, status, and priority
+TaskHarbor is a **server-rendered Django monolith**. It does not currently use a separate frontend SPA or public REST API.
 
 ## Getting started
 
-Clone the repository:
+### Prerequisites
+- Python 3.10 or later
+- Git
+- pip
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Altafahammad-01/TaskHarbor.git
 cd TaskHarbor
 ```
 
-Create and activate a virtual environment:
+### 2. Create and activate a virtual environment
+
+Linux/macOS:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Install dependencies:
+Windows PowerShell:
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
 
 ```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Initialize the database and create an administrator:
+### 4. Apply database migrations
 
 ```bash
 python manage.py migrate
+```
+
+### 5. Create an administrator (optional)
+
+```bash
 python manage.py createsuperuser
 ```
 
-Start the development server:
+### 6. Start the development server
 
 ```bash
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/ and sign in or register. Visit `/projects/` to manage projects. The Django admin is available at `/admin/`.
+Open http://127.0.0.1:8000/ in your browser. Register an account or sign in. Projects are available at `/projects/`; the Django admin is available at `/admin/`.
 
-## Development checks
+## Run the tests and checks
+
+Run Django's configuration check:
 
 ```bash
 python manage.py check
+```
+
+Check whether model changes require new migrations:
+
+```bash
+python manage.py makemigrations --check --dry-run
+```
+
+Run the complete automated test suite:
+
+```bash
 python manage.py test
 ```
 
-## Repository structure
+The repository includes tests for registration, authentication, dashboard access and statistics, project workflows, membership, and project access permissions. Issue lifecycle and issue-permission test coverage should be expanded further.
+
+## Project structure
 
 ```text
 TaskHarbor/
-├── accounts/              # Registration, authentication, dashboard, tests
-├── projects/               # Project models, membership, CRUD, tests
+├── accounts/
 │   ├── migrations/
-│   └── static/projects/
-├── config/                 # Django settings and root URL configuration
-├── docs/                   # Architecture and roadmap
+│   ├── forms.py
+│   ├── tests.py
+│   └── views.py
+├── projects/
+│   ├── migrations/
+│   ├── static/projects/
+│   ├── forms.py
+│   ├── models.py
+│   ├── tests.py
+│   └── views.py
+├── config/
+│   ├── settings.py
+│   └── urls.py
+├── docs/
+│   ├── ARCHITECTURE.md
+│   └── ROADMAP.md
 ├── templates/
 │   ├── accounts/
 │   ├── projects/
@@ -97,15 +155,36 @@ TaskHarbor/
 └── requirements.txt
 ```
 
-## Documentation
+## Data model overview
 
-- [Architecture](docs/ARCHITECTURE.md) — app boundaries, data model, and design decisions.
-- [Roadmap](docs/ROADMAP.md) — phased implementation and feature status.
-- [Contributing](CONTRIBUTING.md) — development workflow and conventions.
+- **Project** belongs to an owner and has a many-to-many relationship with users through `ProjectMembership`.
+- **ProjectMembership** stores the user's role in a project and enforces one membership per project/user pair.
+- **Issue** belongs to a project and records its reporter, optional assignee, priority, status, and timestamps.
 
-## Security and deployment note
+The project owner is not duplicated as a membership. Issue assignees are restricted by the issue form to the project owner and project members.
 
-The checked-in settings are for local development. The fallback secret key is not suitable for deployment. Configure a strong `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=False`, and configure `DJANGO_ALLOWED_HOSTS` before deploying. The `.env.example` file documents variable names; Django does not load that file automatically.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the architecture and authorization design.
+
+## Current limitations
+
+- Projects and issues are managed through server-rendered pages; there is no separate REST API or SPA.
+- Users are added by existing username; email invitations are not implemented.
+- Issue comments and activity history are not implemented.
+- Search, filtering, and pagination are not implemented.
+- Dashboard summaries currently show project totals and total, open, and resolved issue counts; they do not yet provide full status/priority breakdowns.
+- SQLite is configured for local development, not as a production deployment recommendation.
+
+## Security and deployment
+
+The checked-in settings are intended for local development. Before deployment:
+
+- Set a strong, private `DJANGO_SECRET_KEY`.
+- Set `DJANGO_DEBUG=False`.
+- Configure `DJANGO_ALLOWED_HOSTS` for the deployment host.
+- Use a production-appropriate database and configure static-file serving, HTTPS, logging, backups, and secure cookie settings.
+- Review the Django deployment checklist: https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+
+The `.env.example` file documents environment variable names; Django does not load that file automatically.
 
 ## License
 
