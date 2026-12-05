@@ -1,21 +1,21 @@
 # TaskHarbor Roadmap
 
-This file is the source of truth for progress. Mark a feature complete only after its implementation and relevant tests exist.
+This file is the source of truth for progress. Mark a feature complete only after its implementation and relevant tests exist and have been verified locally.
 
 ## Phase 0 — Repository and foundation
 - [x] Create public GitHub repository
 - [x] Select project name and initial technology stack
 - [x] Document purpose, architecture direction, and planned features
-- [ ] Add Django project configuration
-- [ ] Add dependency and environment configuration
-- [ ] Add baseline automated checks
+- [x] Add Django project configuration
+- [x] Add dependency and environment configuration
+- [ ] Verify baseline automated checks from a clean local checkout
 
 ## Phase 1 — Authentication and application shell
-- [ ] Registration
-- [ ] Login and logout
-- [ ] Shared responsive layout and navigation
-- [ ] Authentication-protected dashboard
-- [ ] Authentication and navigation tests
+- [ ] Verify registration implementation and tests locally
+- [ ] Verify login and POST-based logout
+- [ ] Verify shared responsive layout and navigation
+- [ ] Verify authentication-protected dashboard
+- [ ] Pass authentication and navigation tests
 
 ## Phase 2 — Project management
 - [ ] Create, list, view, update, and delete projects
@@ -54,4 +54,5 @@ This file is the source of truth for progress. Mark a feature complete only afte
 An item is complete only when implementation works, server-side validation and authorization are enforced where relevant, important success and failure paths are tested, and documentation reflects actual behavior.
 
 ## Progress log
-- **2026-12-05:** Confirmed the existing public repository and established initial project documentation. Feature implementation has not yet been marked complete.
+- **2026-12-05:** Confirmed the existing public repository and established the initial project documentation.
+- **2026-12-05:** Added the first authentication implementation batch: registration form, login/logout routes, protected dashboard, responsive templates, and automated tests. Local verification remains pending.
