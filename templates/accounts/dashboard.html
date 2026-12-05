@@ -1,16 +1,64 @@
+
 {% extends "base.html" %}
+
 {% block title %}Dashboard · TaskHarbor{% endblock %}
+
 {% block content %}
 <section class="dashboard-heading">
     <p class="eyebrow">YOUR WORKSPACE</p>
     <h1>Welcome, {{ user.get_short_name|default:user.username }}.</h1>
     <p class="muted">Manage your projects and keep your team's work organized in one place.</p>
-    <a class="button button-primary button-link" href="{% url 'project_create' %}">Create a project</a>
-    <a class="dashboard-secondary-link" href="{% url 'project_list' %}">View all projects →</a>
+
+    <a class="button button-primary button-link" href="{% url 'project_create' %}">
+        Create a project
+    </a>
+    <a class="dashboard-secondary-link" href="{% url 'project_list' %}">
+        View all projects →
+    </a>
 </section>
+
+<section class="dashboard-stats">
+    <article class="stat-card">
+        <span>Projects</span>
+        <strong>{{ project_count }}</strong>
+    </article>
+
+    <article class="stat-card">
+        <span>Total issues</span>
+        <strong>{{ issue_count }}</strong>
+    </article>
+
+    <article class="stat-card">
+        <span>Open issues</span>
+        <strong>{{ open_count }}</strong>
+    </article>
+
+    <article class="stat-card">
+        <span>Resolved issues</span>
+        <strong>{{ resolved_count }}</strong>
+    </article>
+</section>
+
 <section class="dashboard-grid">
-    <article class="feature-card"><span class="card-icon">01</span><h2>Projects</h2><p>Create project spaces, manage collaborators, and control access.</p><a href="{% url 'project_list' %}">Open projects →</a></article>
-    <article class="feature-card"><span class="card-icon">02</span><h2>Issues</h2><p>Track tasks, ownership, priorities, and progress.</p><span class="status-label">Coming in the next release</span></article>
-    <article class="feature-card"><span class="card-icon">03</span><h2>Activity</h2><p>Keep discussions and meaningful changes together.</p><span class="status-label">Planned</span></article>
+    <article class="feature-card">
+        <span class="card-icon">01</span>
+        <h2>Projects</h2>
+        <p>Create project spaces, manage collaborators, and control access.</p>
+        <a href="{% url 'project_list' %}">Open projects →</a>
+    </article>
+
+    <article class="feature-card">
+        <span class="card-icon">02</span>
+        <h2>Issues</h2>
+        <p>Create, assign, prioritize, and track issues across your projects.</p>
+        <a href="{% url 'project_list' %}">Browse project issues →</a>
+    </article>
+
+    <article class="feature-card">
+        <span class="card-icon">03</span>
+        <h2>Activity</h2>
+        <p>Keep discussions and meaningful changes together.</p>
+        <span class="status-label">Planned</span>
+    </article>
 </section>
 {% endblock %}

@@ -1,8 +1,11 @@
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.shortcuts import redirect, render
 
+from projects.models import Issue, Project
 from .forms import RegistrationForm
 
 
@@ -31,4 +34,18 @@ def register(request):
 
 @login_required
 def dashboard(request):
-    return render(request, "accounts/dashboard.html")
+    projects = Project.objects.filter(
+        Q(owner=request.user) | Q(members=request.user)
+    ).distinct()
+
+    issues = Issue.objects.filter(project__in=projects)
+
+    context = {
+        "project_count": projects.count(),
+        "issue_count": issues.count(),
+        "open_count": issues.filter(status=Issue.Status.OPEN).count(),
+        "resolved_count": issues.filter(status=Issue.Status.RESOLVED).count(),
+    }
+
+    return render(request, "accounts/dashboard.html", context)
+    
