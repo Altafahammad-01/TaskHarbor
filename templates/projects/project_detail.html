@@ -1,25 +1,190 @@
+
 {% extends "base.html" %}
+
 {% block title %}{{ project.name }} · TaskHarbor{% endblock %}
+
 {% block content %}
+
 <a class="back-link" href="{% url 'project_list' %}">← All projects</a>
+
 <section class="project-detail-heading">
-    <div><p class="eyebrow">PROJECT WORKSPACE</p><h1>{{ project.name }}</h1><p class="muted">{{ project.description|default:"No description has been added."|linebreaksbr }}</p><p class="project-card-footer">Owned by {{ project.owner.username }} · Created {{ project.created_at|date:"M j, Y" }}</p></div>
-    {% if is_project_owner %}<div class="owner-actions"><a class="button button-secondary button-link" href="{% url 'project_update' project.pk %}">Edit project</a><form method="post" action="{% url 'project_delete' project.pk %}" onsubmit="return confirm('Delete this project and its memberships? This cannot be undone.');">{% csrf_token %}<button class="button button-danger" type="submit">Delete</button></form></div>{% endif %}
-</section>
-<section class="content-panel">
-    <div class="section-heading compact"><div><p class="eyebrow">COLLABORATION</p><h2>Project members</h2></div><span class="count-pill">{{ memberships|length }} members</span></div>
-    <div class="member-list">
-        <div class="member-row"><div class="avatar">{{ project.owner.username|first|upper }}</div><div class="member-info"><strong>{{ project.owner.username }}</strong><span>Project owner</span></div><span class="role-pill">Owner</span></div>
-        {% for membership in memberships %}
-        <div class="member-row"><div class="avatar">{{ membership.user.username|first|upper }}</div><div class="member-info"><strong>{{ membership.user.username }}</strong><span>Joined {{ membership.joined_at|date:"M j, Y" }}</span></div><span class="role-pill">{{ membership.get_role_display }}</span>
-        {% if is_project_owner %}<form method="post" action="{% url 'member_remove' project.pk membership.user.pk %}">{% csrf_token %}<button class="text-button" type="submit">Remove</button></form>{% endif %}</div>
-        {% empty %}<p class="muted">No additional members yet.</p>{% endfor %}
+    <div>
+        <p class="eyebrow">PROJECT WORKSPACE</p>
+        <h1>{{ project.name }}</h1>
+        <p class="muted">
+            {{ project.description|default:"No description has been added."|linebreaksbr }}
+        </p>
+        <p class="project-card-footer">
+            Owned by {{ project.owner.username }} ·
+            Created {{ project.created_at|date:"M j, Y" }}
+        </p>
     </div>
+
     {% if is_project_owner %}
-    <div class="add-member"><h3>Add an existing TaskHarbor user</h3><p class="muted">Enter their exact username and choose their project role.</p>
-        <form method="post" action="{% url 'member_add' project.pk %}" class="member-form">{% csrf_token %}<div class="form-field"><label for="id_username">Username</label><input id="id_username" name="username" maxlength="150" required placeholder="e.g. alex"></div><div class="form-field"><label for="id_role">Role</label><select id="id_role" name="role"><option value="member">Member</option><option value="manager">Manager</option></select></div><button class="button button-primary" type="submit">Add member</button></form>
+    <div class="owner-actions">
+        <a class="button button-secondary button-link"
+           href="{% url 'project_update' project.pk %}">
+            Edit project
+        </a>
+
+        <form method="post"
+              action="{% url 'project_delete' project.pk %}"
+              onsubmit="return confirm('Delete this project and its memberships? This cannot be undone.');">
+            {% csrf_token %}
+            <button class="button button-danger" type="submit">
+                Delete
+            </button>
+        </form>
     </div>
     {% endif %}
 </section>
-<section class="coming-soon-panel"><p class="eyebrow">NEXT MILESTONE</p><h2>Issues and project activity</h2><p class="muted">Issue tracking, assignments, comments, and activity history will be added in the next development phase.</p></section>
+
+
+<!-- ISSUE TRACKER -->
+
+<section class="content-panel">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">PROJECT TRACKING</p>
+            <h2>Issues</h2>
+        </div>
+
+        <a class="button button-primary button-link"
+           href="{% url 'issue_create' project.pk %}">
+            + Create issue
+        </a>
+    </div>
+
+    <div class="issue-summary">
+        <div>
+            <strong>{{ issues|length }}</strong>
+            <span>Total issues</span>
+        </div>
+        <div>
+            <strong>{{ open_count }}</strong>
+            <span>Open</span>
+        </div>
+        <div>
+            <strong>{{ progress_count }}</strong>
+            <span>In progress</span>
+        </div>
+        <div>
+            <strong>{{ resolved_count }}</strong>
+            <span>Resolved</span>
+        </div>
+    </div>
+
+    <div class="issue-list">
+        {% for issue in issues %}
+        <a class="issue-row" href="{% url 'issue_detail' issue.pk %}">
+            <div class="issue-main">
+                <strong>{{ issue.title }}</strong>
+                <span>
+                    #{{ issue.pk }} · Reported by {{ issue.reporter.username }}
+                </span>
+            </div>
+
+            <div class="issue-badges">
+                <span class="status-badge status-{{ issue.status }}">
+                    {{ issue.get_status_display }}
+                </span>
+                <span class="priority-badge priority-{{ issue.priority }}">
+                    {{ issue.get_priority_display }}
+                </span>
+            </div>
+        </a>
+        {% empty %}
+        <div class="empty-state">
+            <h3>No issues yet</h3>
+            <p class="muted">
+                Create the first issue to start tracking project work.
+            </p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+
+<!-- PROJECT MEMBERS -->
+
+<section class="content-panel">
+    <div class="section-heading compact">
+        <div>
+            <p class="eyebrow">COLLABORATION</p>
+            <h2>Project members</h2>
+        </div>
+        <span class="count-pill">{{ memberships|length }} members</span>
+    </div>
+
+    <div class="member-list">
+        <div class="member-row">
+            <div class="avatar">{{ project.owner.username|first|upper }}</div>
+            <div class="member-info">
+                <strong>{{ project.owner.username }}</strong>
+                <span>Project owner</span>
+            </div>
+            <span class="role-pill">Owner</span>
+        </div>
+
+        {% for membership in memberships %}
+        <div class="member-row">
+            <div class="avatar">
+                {{ membership.user.username|first|upper }}
+            </div>
+
+            <div class="member-info">
+                <strong>{{ membership.user.username }}</strong>
+                <span>Joined {{ membership.joined_at|date:"M j, Y" }}</span>
+            </div>
+
+            <span class="role-pill">{{ membership.get_role_display }}</span>
+
+            {% if is_project_owner %}
+            <form method="post"
+                  action="{% url 'member_remove' project.pk membership.user.pk %}">
+                {% csrf_token %}
+                <button class="text-button" type="submit">Remove</button>
+            </form>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="muted">No additional members yet.</p>
+        {% endfor %}
+    </div>
+
+    {% if is_project_owner %}
+    <div class="add-member">
+        <h3>Add an existing TaskHarbor user</h3>
+        <p class="muted">
+            Enter their exact username and choose their project role.
+        </p>
+
+        <form method="post"
+              action="{% url 'member_add' project.pk %}"
+              class="member-form">
+            {% csrf_token %}
+
+            <div class="form-field">
+                <label for="id_username">Username</label>
+                <input id="id_username" name="username"
+                       maxlength="150" required
+                       placeholder="e.g. alex">
+            </div>
+
+            <div class="form-field">
+                <label for="id_role">Role</label>
+                <select id="id_role" name="role">
+                    <option value="member">Member</option>
+                    <option value="manager">Manager</option>
+                </select>
+            </div>
+
+            <button class="button button-primary" type="submit">
+                Add member
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</section>
+
 {% endblock %}

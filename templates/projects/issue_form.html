@@ -1,0 +1,51 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} · TaskHarbor{% endblock %}
+
+{% block content %}
+<div class="issue-page">
+    <a class="back-link" href="{% url 'project_detail' project.pk %}">
+        ← {{ project.name }}
+    </a>
+
+    <section class="issue-form-panel">
+        <p class="eyebrow">PROJECT WORKSPACE</p>
+        <h1>{{ page_title }}</h1>
+        <p class="muted">Describe the issue and define how it should be tracked.</p>
+
+        <form method="post" class="issue-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <p class="error-text">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            {% for error in form.non_field_errors %}
+                <p class="error-text">{{ error }}</p>
+            {% endfor %}
+
+            <div class="issue-form-actions">
+                <button class="button button-primary" type="submit">
+                    Save issue
+                </button>
+                <a class="button button-secondary button-link"
+                   href="{% url 'project_detail' project.pk %}">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

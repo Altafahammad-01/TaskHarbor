@@ -1,6 +1,7 @@
+
 from django.contrib import admin
 
-from .models import Project, ProjectMembership
+from .models import Issue, Project, ProjectMembership
 
 
 class ProjectMembershipInline(admin.TabularInline):
@@ -22,14 +23,15 @@ class ProjectMembershipAdmin(admin.ModelAdmin):
     search_fields = ("project__name", "user__username")
 
 
-from .models import Issue, Project, ProjectMembership
-
-
 @admin.register(Issue)
 class IssueAdmin(admin.ModelAdmin):
     list_display = (
-        "title", "project", "reporter",
-        "assignee", "priority", "status"
+        "title",
+        "project",
+        "reporter",
+        "assignee",
+        "priority",
+        "status",
     )
     list_filter = ("priority", "status")
     search_fields = ("title", "description")

@@ -154,3 +154,79 @@
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+
+.issue-page {
+    max-width: 760px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.issue-form-panel {
+    margin-top: 24px;
+    padding: 32px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+}
+
+.issue-form-panel h1 {
+    margin: 8px 0;
+}
+
+.issue-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 28px;
+}
+
+.issue-form .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.issue-form input,
+.issue-form textarea,
+.issue-form select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #d6dbe5;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+}
+
+.issue-form textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.issue-form input:focus,
+.issue-form textarea:focus,
+.issue-form select:focus {
+    outline: 2px solid #3157d5;
+    outline-offset: 1px;
+}
+
+.issue-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+    .issue-form-panel {
+        padding: 20px;
+    }
+}
+.issue-page {
+    max-width: 720px;
+}
+
+.issue-form-panel {
+    padding: 28px;
+}

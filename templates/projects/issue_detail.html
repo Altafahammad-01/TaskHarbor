@@ -1,0 +1,52 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <p>
+                <a href="{% url 'project_detail' issue.project.pk %}">
+                    {{ issue.project.name }}
+                </a>
+            </p>
+            <h1>{{ issue.title }}</h1>
+        </div>
+
+        {% if can_edit %}
+            <a href="{% url 'issue_update' issue.pk %}" class="btn btn-primary">
+                Edit issue
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="detail-card">
+        <h2>Description</h2>
+        <p>{{ issue.description|default:"No description provided."|linebreaksbr }}</p>
+
+        <div class="issue-meta">
+            <p><strong>Status:</strong> {{ issue.get_status_display }}</p>
+            <p><strong>Priority:</strong> {{ issue.get_priority_display }}</p>
+            <p><strong>Reporter:</strong> {{ issue.reporter.username }}</p>
+            <p>
+                <strong>Assignee:</strong>
+                {% if issue.assignee %}
+                    {{ issue.assignee.username }}
+                {% else %}
+                    Unassigned
+                {% endif %}
+            </p>
+            <p><strong>Created:</strong> {{ issue.created_at|date:"M d, Y H:i" }}</p>
+            <p><strong>Last updated:</strong> {{ issue.updated_at|date:"M d, Y H:i" }}</p>
+        </div>
+
+        {% if can_edit %}
+            <form method="post" action="{% url 'issue_delete' issue.pk %}"
+                  onsubmit="return confirm('Delete this issue permanently?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Delete issue</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
