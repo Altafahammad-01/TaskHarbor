@@ -1,6 +1,9 @@
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+
+from projects.models import Issue, Project, ProjectMembership
 
 User = get_user_model()
 
@@ -89,3 +92,101 @@ class AuthenticationFlowTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.get(reverse("home"))
         self.assertRedirects(response, reverse("dashboard"))
+
+
+class DashboardStatisticsTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="dashboarduser",
+            email="dashboard@example.com",
+            password="Strong!Harbor7392",
+        )
+
+        self.other_user = User.objects.create_user(
+            username="otheruser",
+            email="other@example.com",
+            password="Strong!Harbor7392",
+        )
+
+        self.owned_project = Project.objects.create(
+            name="Owned Project",
+            owner=self.user,
+        )
+
+        self.member_project = Project.objects.create(
+            name="Member Project",
+            owner=self.other_user,
+        )
+
+        self.hidden_project = Project.objects.create(
+            name="Other Project",
+            owner=self.other_user,
+        )
+
+        ProjectMembership.objects.create(
+            project=self.member_project,
+            user=self.user,
+            role=ProjectMembership.Role.MEMBER,
+        )
+
+        Issue.objects.create(
+            project=self.owned_project,
+            title="Open issue",
+            reporter=self.user,
+            status=Issue.Status.OPEN,
+        )
+
+        Issue.objects.create(
+            project=self.owned_project,
+            title="Resolved issue",
+            reporter=self.user,
+            status=Issue.Status.RESOLVED,
+        )
+
+        Issue.objects.create(
+            project=self.member_project,
+            title="In progress issue",
+            reporter=self.user,
+            status=Issue.Status.IN_PROGRESS,
+        )
+
+        Issue.objects.create(
+            project=self.hidden_project,
+            title="Hidden issue",
+            reporter=self.other_user,
+            status=Issue.Status.OPEN,
+        )
+
+    def test_dashboard_displays_correct_statistics(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["project_count"], 2)
+        self.assertEqual(response.context["issue_count"], 3)
+        self.assertEqual(response.context["open_count"], 1)
+        self.assertEqual(response.context["resolved_count"], 1)
+
+    def test_dashboard_excludes_unrelated_projects_and_issues(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.context["project_count"], 2)
+        self.assertEqual(response.context["issue_count"], 3)
+
+    def test_dashboard_statistics_are_zero_for_new_user(self):
+        new_user = User.objects.create_user(
+            username="emptyuser",
+            email="empty@example.com",
+            password="Strong!Harbor7392",
+        )
+
+        self.client.force_login(new_user)
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.context["project_count"], 0)
+        self.assertEqual(response.context["issue_count"], 0)
+        self.assertEqual(response.context["open_count"], 0)
+        self.assertEqual(response.context["resolved_count"], 0)
