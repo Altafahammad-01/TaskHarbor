@@ -2,9 +2,9 @@
 
 **A Django-based project and issue tracking platform.**
 
-TaskHarbor helps teams organize projects, assign work, track issue progress, and keep discussions and activity in one place. It is being developed as a practical full-stack application emphasizing authentication, relational data modeling, authorization, maintainable Django structure, and automated testing.
+TaskHarbor helps teams organize projects, assign work, track issue progress, and keep discussions and activity in one place. It is developed as a practical full-stack application emphasizing authentication, relational data modeling, authorization, maintainable Django structure, and automated testing.
 
-> **Status:** Authentication implementation has been added; local test verification is pending. See [docs/ROADMAP.md](docs/ROADMAP.md) for verified progress.
+> **Status:** Authentication and project-management implementations are in place; run the local test suite before treating this checkout as verified. See [docs/ROADMAP.md](docs/ROADMAP.md) for progress.
 
 ## Technology stack
 
@@ -17,17 +17,18 @@ TaskHarbor helps teams organize projects, assign work, track issue progress, and
 
 ## Current capabilities
 
-- User registration with unique email validation
+- User registration with case-insensitive unique email validation
 - Login and POST-based logout
-- Django password validation
-- Authenticated dashboard
-- Responsive shared navigation and page layout
-- Automated tests for registration, login, logout, and dashboard access
+- Django password validation and authenticated dashboard
+- Project creation, listing, detail, editing, and deletion
+- Project ownership and member access isolation
+- Add existing users by username as Manager or Member; remove project members
+- Owner-enforced project and membership management
+- Responsive shared navigation and project UI
+- Automated tests for authentication, project workflows, and access control
 
 ## Planned capabilities
 
-- Project creation, editing, viewing, and deletion
-- Project membership and role-aware access
 - Issue creation, assignment, priorities, and status tracking
 - Issue comments and activity history
 - Dashboard summaries and issue statistics
@@ -69,7 +70,7 @@ Start the development server:
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/ in your browser. Register a user account or sign in with an existing account. The Django admin is available at http://127.0.0.1:8000/admin/.
+Open http://127.0.0.1:8000/ and sign in or register. Visit `/projects/` to manage projects. The Django admin is available at `/admin/`.
 
 ## Development checks
 
@@ -82,20 +83,23 @@ python manage.py test
 
 ```text
 TaskHarbor/
-├── accounts/             # Registration, authentication routes, dashboard, tests
-│   └── static/accounts/  # Application styles
-├── config/               # Django settings and root URL configuration
-├── docs/                 # Architecture and roadmap
+├── accounts/              # Registration, authentication, dashboard, tests
+├── projects/               # Project models, membership, CRUD, tests
+│   ├── migrations/
+│   └── static/projects/
+├── config/                 # Django settings and root URL configuration
+├── docs/                   # Architecture and roadmap
 ├── templates/
-│   ├── accounts/         # Login, registration, and dashboard pages
-│   └── base.html         # Shared page layout
+│   ├── accounts/
+│   ├── projects/
+│   └── base.html
 ├── manage.py
 └── requirements.txt
 ```
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) — app boundaries, data model direction, and design decisions.
+- [Architecture](docs/ARCHITECTURE.md) — app boundaries, data model, and design decisions.
 - [Roadmap](docs/ROADMAP.md) — phased implementation and feature status.
 - [Contributing](CONTRIBUTING.md) — development workflow and conventions.
 
